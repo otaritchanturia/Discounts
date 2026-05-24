@@ -1,0 +1,201 @@
+﻿@model MerchantDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_MerchantLayout";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm overflow-hidden">
+            <div class="row g-0">
+                <div class="col-md-2 d-flex align-items-center justify-content-center bg-light p-4">
+                    @if (!string.IsNullOrEmpty(Model.LogoUrl))
+                    {
+                        <img src="@Model.LogoUrl" alt="@Model.LogoUrl" class="img-fluid" style="max-height: 100px;" />
+                    }
+                    else
+                    {
+                        <div class="text-center">
+                            <i class="bi bi-building fs-1 text-muted d-block"></i>
+                            <span class="small text-muted">No Logo</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="col-md-7">
+                    <div class="card-body">
+                        <h4 class="fw-bold mb-3">@Model.CompanyName</h4>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <p class="mb-0">
+                                    <i class="bi bi-calendar text-primary me-2"></i>
+                                    <span class="text-muted">Member Since:</span> @Model.CreatedAt.ToString("MMM dd, yyyy")
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 bg-primary bg-opacity-10 d-flex align-items-center justify-content-center">
+                    <div class="text-center p-3">
+                        <span class="text-muted small text-uppercase">Current Balance</span>
+                        <h2 class="fw-bold text-primary mb-0">$@Model.Balance.ToString("N2")</h2>
+                        <small class="text-muted">Not so real money</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 bg-success bg-opacity-10 p-3 rounded">
+                        <i class="bi bi-tag fs-4 text-success"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted mb-1">Active Offers</h6>
+                        <h3 class="mb-0">@Model.ActiveOffers</h3>
+                        <small class="text-success">Currently running</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 bg-danger bg-opacity-10 p-3 rounded">
+                        <i class="bi bi-clock-history fs-4 text-danger"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted mb-1">Expired Offers</h6>
+                        <h3 class="mb-0">@Model.ExpiredOffers</h3>
+                        <small class="text-danger">Needs attention</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 bg-warning bg-opacity-10 p-3 rounded">
+                        <i class="bi bi-cash fs-4 text-warning"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted mb-1">Half of your money</h6>
+                        <h3 class="mb-0">@(decimal.Round(Model.Balance/2,0))</h3>
+                        <small class="text-warning">Hostage money</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 bg-info bg-opacity-10 p-3 rounded">
+                        <i class="bi bi-cart-check fs-4 text-info"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="text-muted mb-1">Total Revenue</h6>
+                        <h3 class="mb-0">@Model.TotalSales.ToString("N0")</h3>
+                        <small class="text-info">Items sold worth</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm bg-success bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-success mb-2">Active Offers Revenue</span>
+                        <h2 class="fw-bold text-success mb-0">$@Model.ActiveOffersRevenue.ToString("N2")</h2>
+                        <small class="text-muted">Generated from active offers</small>
+                    </div>
+                    <div class="bg-success bg-opacity-25 p-3 rounded-circle">
+                        <i class="bi bi-graph-up-arrow fs-2 text-success"></i>
+                    </div>
+                </div>
+                @* <div class="progress mt-3" style="height: 8px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: 75%;" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+                </div> *@
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm bg-danger bg-opacity-10">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-danger mb-2">Expired Offers Revenue</span>
+                        <h2 class="fw-bold text-danger mb-0">$@Model.ExpiredOffersRevenue.ToString("N2")</h2>
+                        <small class="text-muted">Generated from expired offers</small>
+                    </div>
+                    <div class="bg-danger bg-opacity-25 p-3 rounded-circle">
+                        <i class="bi bi-clock-history fs-2 text-danger"></i>
+                    </div>
+                </div>
+                @* <div class="progress mt-3" style="height: 8px;">
+                    <div class="progress-bar bg-danger" role="progressbar" style="width: 25%;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                </div> *@
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="mb-3">Quick Actions</h6>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a asp-controller="Offer" asp-action="CreateOffer" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i> New Offer
+                    </a>
+                    <a asp-controller="Merchant" asp-action="Offers" class="btn btn-outline-primary">
+                        <i class="bi bi-list me-1"></i> Manage Offers
+                    </a>
+                    <a asp-controller="Merchant" asp-action="Sales" class="btn btn-outline-success">
+                        <i class="bi bi-graph-up me-1"></i> Sales Report
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        transition: transform 0.2s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+    .progress {
+        border-radius: 10px;
+    }
+
+    code {
+        font-size: 0.85rem;
+    }
+</style>

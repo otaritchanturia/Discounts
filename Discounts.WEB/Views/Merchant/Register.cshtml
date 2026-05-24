@@ -1,0 +1,104 @@
+﻿@model Discounts.Application.Models.Auth.Register.MerchantRegisterModel
+
+@{
+    ViewData["Title"] = "Merchant Registration";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">Merchant Registration</h3>
+                </div>
+
+                <div class="card-body">
+                    <form asp-action="Register" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        <h5 class="border-bottom pb-2 mb-3 text-success">Company Information</h5>
+
+                        <div class="mb-3">
+                            <label asp-for="CompanyName" class="form-label fw-bold">Company Name *</label>
+                            <input asp-for="CompanyName" class="form-control" placeholder="Enter company name" />
+                            <span asp-validation-for="CompanyName" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="PhoneNumber" class="form-label fw-bold">Phone Number *</label>
+                                <input asp-for="PhoneNumber" class="form-control" placeholder="+995 555 123 456" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Email" class="form-label fw-bold">Email Address *</label>
+                                <input asp-for="Email" class="form-control" placeholder="company@example.com" />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Address" class="form-label fw-bold">Business Address *</label>
+                            <input asp-for="Address" class="form-control" placeholder="Full address" />
+                            <span asp-validation-for="Address" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-bold">Company Description *</label>
+                            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Tell us about your business..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="LogoUrl" class="form-label fw-bold">Logo URL *</label>
+                            <input asp-for="LogoUrl" class="form-control" placeholder="https://example.com/logo.png" />
+                            <small class="text-muted">Provide a link to your company logo</small>
+                            <span asp-validation-for="LogoUrl" class="text-danger"></span>
+                        </div>
+
+                        <h5 class="border-bottom pb-2 mb-3 mt-4 text-success">Account Information</h5>
+
+                        <div class="mb-3">
+                            <label asp-for="UserName" class="form-label fw-bold">Username *</label>
+                            <input asp-for="UserName" class="form-control" placeholder="Choose username" />
+                            <span asp-validation-for="UserName" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Password" class="form-label fw-bold">Password *</label>
+                                <input asp-for="Password" type="password" class="form-control" placeholder="********" />
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ConfirmPassword" class="form-label fw-bold">Confirm Password *</label>
+                                <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="********" />
+                                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <hr class="my-4" />
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle"></i> Register as Merchant
+                            </button>
+
+                            <a asp-action="Register" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to Registration Options
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card-footer text-center bg-light">
+                    <p class="mb-0">
+                        Already have an account?
+                        <a asp-action="Login" class="text-success fw-bold">Login here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

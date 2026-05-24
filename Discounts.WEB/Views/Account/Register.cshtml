@@ -1,0 +1,63 @@
+﻿@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                @* <div class="card-header bg-primary text-white text-center">
+                    <h2>Join Us Today!</h2>
+                </div> *@
+                <div class="card-body p-4">
+                    @* <h4 class="text-center mb-4">How would you like to register?</h4> *@
+
+                    <div class="row mt-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100 text-center border-primary">
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <i class="bi bi-person" style="font-size: 3rem;"></i>
+                                    </div>
+                                    <h4 class="card-title">Customer</h4>
+                                    <p class="card-text text-muted">
+                                        Browse and purchase amazing discounts
+                                    </p>
+                                    <a asp-controller="Customer" asp-action="Register" class="btn btn-primary btn-lg">
+                                        Register as Customer
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100 text-center border-success">
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <i class="bi bi-shop" style="font-size: 3rem;"></i>
+                                    </div>
+                                    <h4 class="card-title">Merchant</h4>
+                                    <p class="card-text text-muted">
+                                        Sell your products and reach more customers
+                                    </p>
+                                    <a asp-controller="Merchant" asp-action="Register" class="btn btn-success btn-lg">
+                                        Register as Merchant
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="text-center">
+                        <p class="mb-0">
+                            Already have an account?
+                            <a asp-action="Login" class="text-primary">Login here</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

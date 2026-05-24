@@ -1,0 +1,18 @@
+﻿@{
+    ViewData["Title"] = "Error";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "_AdminLayout";
+    }
+    else if (User.IsInRole("Merchant"))
+    {
+        Layout = "_MerchantLayout";
+    }
+    else
+    {
+        Layout = "_CustomerLayout";
+    }
+}
+
+<h1>Something went wrong</h1>
+<p>Unexpected error occurred. Please try again later.</p>

@@ -1,0 +1,233 @@
+﻿@using Discounts.Application.Models.Merchant
+@using Discounts.Domain.Enums
+@model Discounts.Application.Models.Pagination.PaginatedResult<MerchantDTO>
+
+@{
+    ViewData["Title"] = "Merchant Management";
+    Layout = "_AdminLayout";
+    var currentSearch = ViewData["Search"]?.ToString();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Merchant Management</h2>
+    <div>
+        <span class="text-muted me-3">Total: @Model.TotalCount merchants</span>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addMerchantModal">
+            <i class="bi bi-plus-circle"></i> Add New Merchant
+        </button>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-md-8">
+                <div class="input-group">
+                    <input type="text" class="form-control" name="search"
+                           placeholder="Search by name, email, or phone..."
+                           value="@currentSearch" />
+                    <input type="hidden" name="page" value="1" />
+                    <input type="hidden" name="pageSize" value="@Model.PageSize" />
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                    @if (!string.IsNullOrEmpty(currentSearch))
+                    {
+                        <a asp-action="Merchants"
+                           asp-route-page="1"
+                           asp-route-pageSize="@Model.PageSize"
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-x"></i> Clear
+                        </a>
+                    }
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(currentSearch))
+{
+    <div class="alert alert-info mb-3">
+        <i class="bi bi-info-circle"></i>
+        Showing results for "<strong>@currentSearch</strong>"
+        (@Model.CurrentItems merchants found)
+    </div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Company Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Joined Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items != null && Model.Items.Any())
+                {
+                    @foreach (var merchant in Model.Items)
+                    {
+                        <tr>
+                            <td>@merchant.Id</td>
+                            <td>@merchant.CompanyName</td>
+                            <td>@merchant.User.UserName</td>
+                            <td>@merchant.User.Email</td>
+                            <td>@merchant.User.PhoneNumber</td>
+                            <td>@merchant.CreatedAt.ToString("yyyy-MM-dd")</td>
+                            <td>
+                                <span class="badge bg-@(merchant.Status == AccountStatus.Blocked ? "danger" : "success")">
+                                    @(merchant.Status == AccountStatus.Blocked ? "Blocked" : "Active")
+                                </span>
+                            </td>
+                            <td>
+                                <a asp-controller="Admin"
+                                   asp-action="EditMerchant"
+                                   asp-route-id="@merchant.Id"
+                                   class="btn btn-sm btn-warning"
+                                   title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <form asp-controller="Admin"
+                                      asp-action="ChangeMerchantStatus"
+                                      method="post"
+                                      class="d-inline">
+                                    <input type="hidden" name="id" value="@merchant.Id" />
+                                    <input type="hidden" name="status"
+                                           value="@(merchant.Status == AccountStatus.Blocked ? AccountStatus.Active : AccountStatus.Blocked)" />
+                                    <button type="submit"
+                                            class="btn btn-sm @(merchant.Status == AccountStatus.Blocked ? "btn-success" : "btn-danger")"
+                                            title="@(merchant.Status == AccountStatus.Blocked ? "Unblock" : "Block")">
+                                        <i class="bi @(merchant.Status == AccountStatus.Blocked ? "bi-check-circle" : "bi-ban")"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            @if (!string.IsNullOrEmpty(currentSearch))
+                            {
+                                <text>No Merchants found matching "@currentSearch"</text>
+                            }
+                            else
+                            {
+                                <text>No Merchants found.</text>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Page navigation" class="mt-3">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-controller="Admin"
+                           asp-action="Merchants"
+                           asp-route-page="@(Model.Page - 1)"
+                           asp-route-pageSize="@Model.PageSize"
+                           asp-route-search="@currentSearch">
+                            <i class="bi bi-chevron-left"></i> Previous
+                        </a>
+                    </li>
+
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.Page ? "active" : "")">
+                            <a class="page-link"
+                               asp-controller="Admin"
+                               asp-action="Merchants"
+                               asp-route-page="@i"
+                               asp-route-pageSize="@Model.PageSize"
+                               asp-route-search="@currentSearch">
+                                @i
+                            </a>
+                        </li>
+                    }
+
+                    <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-controller="Admin"
+                           asp-action="Merchants"
+                           asp-route-page="@(Model.Page + 1)"
+                           asp-route-pageSize="@Model.PageSize"
+                           asp-route-search="@currentSearch">
+                            Next <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
+</div>
+
+<div class="modal fade" id="addMerchantModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Customer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form asp-controller="Admin" asp-action="RegisterMerchant" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Company Name</label>
+                        <input type="text" name="CompanyName" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <input type="text" name="Description" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">LogoUrl</label>
+                        <input type="text" name="LogoUrl" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="Email" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <input type="text" name="Address" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">PhoneNumber</label>
+                        <input type="tel" name="PhoneNumber" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="UserName" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="Password" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" name="ConfirmPassword" class="form-control" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Merchant</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

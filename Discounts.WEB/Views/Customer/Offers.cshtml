@@ -1,0 +1,292 @@
+﻿@using Discounts.Application.Models.Offer
+@model Discounts.Application.Models.Pagination.PaginatedResult<OfferDTO>
+
+@{
+    ViewData["Title"] = "Browse Offers";
+    Layout = "_CustomerLayout";
+
+    var categories = ViewBag.Categories as IEnumerable<Discounts.Application.Models.Category.CategoryDTO>
+                     ?? Enumerable.Empty<Discounts.Application.Models.Category.CategoryDTO>();
+
+    var selectedCategories = (Context.Request.Query["CategoryIds"].ToString() ?? "")
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Select(x => int.TryParse(x, out var id) ? id : (int?)null)
+        .Where(x => x.HasValue)
+        .Select(x => x!.Value)
+        .ToList();
+
+    var selectedCategoriesCsv = string.Join(",", selectedCategories);
+
+    var currentSearch = Context.Request.Query["search"].ToString();
+
+    var sortValue = (Context.Request.Query["ascending"].ToString() ?? "").Trim().ToLowerInvariant();
+    if (sortValue != "true" && sortValue != "false")
+    {
+        sortValue = "";
+    }
+
+    decimal defaultMinPrice = 0;
+    decimal defaultMaxPrice = 10000;
+
+    var minPrice = decimal.TryParse(Context.Request.Query["minPrice"], out var minP)
+        ? minP
+        : defaultMinPrice;
+
+    var maxPrice = decimal.TryParse(Context.Request.Query["maxPrice"], out var maxP)
+        ? maxP
+        : defaultMaxPrice;
+
+    if (minPrice > maxPrice)
+    {
+        (minPrice, maxPrice) = (maxPrice, minPrice);
+    }
+}
+
+<div class="container">
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" asp-action="Offers" id="offersForm">
+                <div class="row g-3 align-items-center">
+
+                    <div class="col-md-6">
+                        <input type="text" name="search" class="form-control"
+                               value="@currentSearch"
+                               placeholder="Search offers by title..." />
+                    </div>
+
+                    <div class="col-md-3">
+                        <select class="form-select" name="ascending" id="ascendingSelect">
+                            <option value="">Sort: Default</option>
+                            <option value="true">Price: Low → High</option>
+                            <option value="false">Price: High → Low</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <button class="btn btn-primary w-100" type="submit">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <label class="fw-semibold mb-2">Categories</label>
+
+                        <input type="hidden" name="CategoryIds" id="categoryIdsCsv" value="@selectedCategoriesCsv" />
+
+                        <div class="row g-2">
+                            @foreach (var cat in categories)
+                            {
+                                var isChecked = selectedCategories.Contains(cat.Id);
+
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input category-checkbox"
+                                               type="checkbox"
+                                               value="@cat.Id"
+                                               id="cat_@cat.Id"
+                                               checked="@isChecked" />
+                                        <label class="form-check-label" for="cat_@cat.Id">
+                                            @cat.Name
+                                        </label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <label class="fw-semibold mb-2">Price range</label>
+
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-6">
+                                <div class="d-flex justify-content-between small text-muted">
+                                    <span>Min: <span id="minPriceLabel">@minPrice</span>$</span>
+                                    <span>Max: <span id="maxPriceLabel">@maxPrice</span>$</span>
+                                </div>
+
+                                <input type="range"
+                                       class="form-range"
+                                       id="minPriceRange"
+                                       min="0"
+                                       max="10000"
+                                       step="1"
+                                       value="@minPrice" />
+
+                                <input type="range"
+                                       class="form-range"
+                                       id="maxPriceRange"
+                                       min="0"
+                                       max="10000"
+                                       step="1"
+                                       value="@maxPrice" />
+
+                                <input type="hidden" name="minPrice" id="minPrice" value="@minPrice" />
+                                <input type="hidden" name="maxPrice" id="maxPrice" value="@maxPrice" />
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        @if (Model.Items == null || !Model.Items.Any())
+        {
+            <div class="col-12 text-center py-5">
+                <h5 class="text-muted">No offers found</h5>
+            </div>
+        }
+        else
+        {
+            foreach (var offer in Model.Items)
+            {
+                <div class="col-md-4">
+                    <div class="card h-100">
+
+                        <img src="@offer.ImageUrl" alt="@offer.Title"
+                             class="card-img-top"
+                             style="height: 220px; object-fit: cover;" />
+
+                        <div class="card-body">
+
+                            <h5 class="card-title fw-bold">@offer.Title</h5>
+
+                            <p class="mb-2">
+                                <span class="text-decoration-line-through text-muted">
+                                    $@offer.OriginalPrice
+                                </span>
+                                <span class="fw-bold text-success ms-2">
+                                    $@offer.DiscountedPrice
+                                </span>
+                            </p>
+
+                            <a asp-controller="Offer" asp-action="OfferDetails" asp-route-id="@offer.Id"
+                               class="btn btn-outline-primary w-100">
+                                <i class="bi bi-eye"></i> Details
+                            </a>
+
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+
+                <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Offers"
+                       asp-route-page="@(Model.Page - 1)"
+                       asp-route-pageSize="@Model.PageSize"
+                       asp-route-search="@currentSearch"
+                       asp-route-minPrice="@minPrice"
+                       asp-route-maxPrice="@maxPrice"
+                       asp-route-CategoryIds="@selectedCategoriesCsv"
+                       asp-route-ascending="@sortValue">
+                        <i class="bi bi-chevron-left"></i> Previous
+                    </a>
+                </li>
+
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.Page ? "active" : "")">
+                        <a class="page-link" asp-action="Offers"
+                           asp-route-page="@i"
+                           asp-route-pageSize="@Model.PageSize"
+                           asp-route-search="@currentSearch"
+                           asp-route-minPrice="@minPrice"
+                           asp-route-maxPrice="@maxPrice"
+                           asp-route-CategoryIds="@selectedCategoriesCsv"
+                           asp-route-ascending="@sortValue">
+                            @i
+                        </a>
+                    </li>
+                }
+
+                <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Offers"
+                       asp-route-page="@(Model.Page + 1)"
+                       asp-route-pageSize="@Model.PageSize"
+                       asp-route-search="@currentSearch"
+                       asp-route-minPrice="@minPrice"
+                       asp-route-maxPrice="@maxPrice"
+                       asp-route-CategoryIds="@selectedCategoriesCsv"
+                       asp-route-ascending="@sortValue">
+                        Next <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const sortValue = '@sortValue';
+            const ascendingSelect = document.getElementById('ascendingSelect');
+            if (ascendingSelect) {
+                ascendingSelect.value = sortValue;
+                ascendingSelect.addEventListener('change', function () {
+                    this.form.submit();
+                });
+            }
+
+            const minRange = document.getElementById('minPriceRange');
+            const maxRange = document.getElementById('maxPriceRange');
+
+            const minInput = document.getElementById('minPrice');
+            const maxInput = document.getElementById('maxPrice');
+
+            const minLabel = document.getElementById('minPriceLabel');
+            const maxLabel = document.getElementById('maxPriceLabel');
+
+            function syncPrice() {
+                let min = parseInt(minRange.value || "0", 10);
+                let max = parseInt(maxRange.value || "0", 10);
+
+                if (min > max) {
+                    max = min;
+                    maxRange.value = max;
+                }
+
+                minInput.value = min;
+                maxInput.value = max;
+
+                minLabel.textContent = min;
+                maxLabel.textContent = max;
+            }
+
+            minRange.addEventListener('input', syncPrice);
+            maxRange.addEventListener('input', syncPrice);
+            syncPrice();
+
+            const csvInput = document.getElementById('categoryIdsCsv');
+            const catCheckboxes = document.querySelectorAll('.category-checkbox');
+
+            function syncCategoryCsv() {
+                const ids = Array.from(catCheckboxes)
+                    .filter(x => x.checked)
+                    .map(x => x.value);
+                csvInput.value = ids.join(',');
+            }
+
+            catCheckboxes.forEach(cb => cb.addEventListener('change', syncCategoryCsv));
+            syncCategoryCsv();
+        })();
+    </script>
+}

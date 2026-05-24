@@ -1,0 +1,194 @@
+﻿@using Discounts.Domain.Enums
+@model Discounts.Application.Models.Offer.OfferDTO
+@{
+    ViewData["Title"] = "Offer Details";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "_AdminLayout";
+    }
+    else if (User.IsInRole("Merchant"))
+    {
+        Layout = "_MerchantLayout";
+    }
+    else
+    {
+        Layout = "_CustomerLayout";
+    }
+}
+
+<div class="container mt-4">
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-4">
+                <img src="@Model.ImageUrl"
+                     alt="@Model.Title"
+                     class="card-img-top"
+                     style="height: 380px; object-fit: cover;" />
+            </div>
+
+            <div class="card shadow-sm p-3">
+                <div class="d-flex align-items-center">
+                    <img src="@Model.Merchant.LogoUrl"
+                         alt="@Model.Merchant.CompanyName"
+                         class="rounded-circle me-3"
+                         style="width: 90px; height: 90px; object-fit: cover;" />
+                    <div>
+                        <h4 class="fw-bold mb-1">@Model.Merchant.CompanyName</h4>
+                        <p class="text-muted mb-2" style="max-width: 500px;">
+                            @Model.Merchant.Description
+                        </p>
+                        <p class="mb-0">
+                            <i class="bi bi-geo-alt text-danger"></i>
+                            <span class="text-secondary">@Model.Merchant.Address</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <h2 class="fw-bold mb-2">@Model.Title</h2>
+
+            <div class="mb-3">
+                @foreach (var cat in Model.Categories)
+                {
+                    <span class="badge bg-secondary me-1">@cat.Name</span>
+                }
+            </div>
+
+            <div class="mb-3">
+                <span class="text-decoration-line-through text-muted fs-5">
+                    $@Model.OriginalPrice
+                </span>
+                <span class="text-success fw-bold fs-3 ms-3">
+                    $@Model.DiscountedPrice
+                </span>
+            </div>
+
+            <p class="mb-3">
+                <strong>Available:</strong>
+                <span class="@(Model.Quantity > 0 ? "text-success" : "text-danger")">
+                    @Model.Quantity
+                </span>
+            </p>
+
+            <p class="mb-3">
+                <strong>Valid:</strong>
+                @Model.StartDate.ToShortDateString() – @Model.EndDate.ToShortDateString()
+            </p>
+
+            <div class="mb-4">
+                <h5>Description</h5>
+                <p class="text-secondary">@Model.Description</p>
+            </div>
+
+            <div class="mb-4" style="max-width: 150px;">
+                <label for="buyQuantity" class="form-label fw-bold">Select Quantity</label>
+                <input type="number"
+                       id="buyQuantity"
+                       class="form-control form-control-lg"
+                       min="1"
+                       max="@Model.Quantity"
+                       value="1" />
+            </div>
+
+            <div class="d-grid gap-2">
+
+                @if (User.IsInRole("Customer"))
+                {
+                    if(Model.Quantity > 0)
+                    {
+                        <form asp-controller="Purchase" asp-action="CreatePurchase" method="post">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="hidden" id="buyQuantityHidden" name="quantity" />
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-cart-plus"></i> Buy Coupon
+                            </button>
+                        </form>
+
+                        <form asp-controller="Reservation" asp-action="CreateReservation" method="post">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="hidden" id="reserveQuantityHidden" name="quantity" />
+                            <button type="submit" class="btn btn-warning btn-lg text-dark">
+                                <i class="bi bi-bookmark-star"></i> Reserve
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-cart-plus"></i> Sold out
+                        </button>
+
+                        <button type="submit" class="btn btn-warning btn-lg text-dark">
+                            <i class="bi bi-bookmark-star"></i> Sold out
+                        </button>
+                    }
+                }
+                else
+                {
+                    if (User.IsInRole("Admin"))
+                    {
+                        <div class="d-flex gap-2">
+
+                            <form asp-controller="Offer"
+                                  asp-action="ChangeOfferStatus"
+                                  method="post">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <input type="hidden" name="status" value="@OfferStatus.Approved" />
+
+                                <button type="submit"
+                                        class="btn btn-success btn-sm d-flex align-items-center justify-content-center gap-1"
+                                        style="width: 110px;">
+                                    <i class="bi bi-check-circle"></i>
+                                    <span>Approve</span>
+                                </button>
+                            </form>
+
+                            <form asp-controller="Offer"
+                                  asp-action="ChangeOfferStatus"
+                                  method="post">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <input type="hidden" name="status" value="@OfferStatus.Rejected" />
+
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm d-flex align-items-center justify-content-center gap-1"
+                                        style="width: 110px;">
+                                    <i class="bi bi-ban"></i>
+                                    <span>Reject</span>
+                                </button>
+                            </form>
+
+                        </div>
+                    }
+                }
+
+
+                <button type="button"
+                        class="btn btn-outline-secondary btn-lg"
+                        onclick="history.back()">
+                    <i class="bi bi-arrow-left"></i>Return to previous page
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const qtyInput = document.getElementById('buyQuantity');
+        const buyHidden = document.getElementById('buyQuantityHidden');
+        const reserveHidden = document.getElementById('reserveQuantityHidden');
+
+        function updateHiddenQty() {
+            buyHidden.value = qtyInput.value;
+            reserveHidden.value = qtyInput.value;
+        }
+
+        document.querySelectorAll('form').forEach(f => {
+            f.addEventListener('submit', updateHiddenQty);
+        });
+    </script>
+}

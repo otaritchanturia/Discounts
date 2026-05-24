@@ -1,0 +1,347 @@
+﻿@using Discounts.Application.Models.Offer
+@using Discounts.Domain.Enums
+@model Discounts.Application.Models.Pagination.PaginatedResult<OfferDTO>
+
+@{
+    ViewData["Title"] = "Offer Management";
+    Layout = "_MerchantLayout";
+    var currentSearch = ViewData["Search"]?.ToString();
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Offer Management</h2>
+            <p class="text-muted">Review and moderate merchant offers</p>
+        </div>
+        <div class="d-flex gap-3 align-items-center">
+            <a asp-controller="Offer" asp-action="CreateOffer"
+               class="btn btn-primary btn-lg px-4 shadow-sm">
+                <i class="bi bi-plus-circle me-2"></i>Create New Offer
+            </a>
+            <span class="badge bg-primary bg-opacity-10 text-primary p-3">
+                <i class="bi bi-tag me-2"></i>Total: @Model.TotalCount Offers
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-warning bg-opacity-10">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-hourglass-split fs-1 text-warning me-3"></i>
+                        <div>
+                            <h6 class="text-muted mb-1">Pending</h6>
+                            <h3 class="mb-0">@Model.Items?.Count(x => x.Status == OfferStatus.Pending)</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-success bg-opacity-10">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-check-circle fs-1 text-success me-3"></i>
+                        <div>
+                            <h6 class="text-muted mb-1">Approved</h6>
+                            <h3 class="mb-0">@Model.Items?.Count(x => x.Status == OfferStatus.Approved)</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-danger bg-opacity-10">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-x-circle fs-1 text-danger me-3"></i>
+                        <div>
+                            <h6 class="text-muted mb-1">Rejected</h6>
+                            <h3 class="mb-0">@Model.Items?.Count(x => x.Status == OfferStatus.Rejected)</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-secondary bg-opacity-10">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-clock-history fs-1 text-secondary me-3"></i>
+                        <div>
+                            <h6 class="text-muted mb-1">Expired</h6>
+                            <h3 class="mb-0">@Model.Items?.Count(x => x.Status == OfferStatus.Expired)</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+                        <input type="text" class="form-control border-0 bg-light" name="search"
+                               placeholder="Search by title, merchant, or description..."
+                               value="@currentSearch" />
+                        <input type="hidden" name="page" value="1" />
+                        <input type="hidden" name="pageSize" value="@Model.PageSize" />
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-search me-2"></i>Search
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <a asp-action="Offers" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-repeat me-2"></i>Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(currentSearch))
+    {
+        <div class="alert alert-info mb-3">
+            <i class="bi bi-info-circle me-2"></i>
+            Showing results for "<strong>@currentSearch</strong>" (@Model.TotalCount offers found)
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="px-4 py-3">ID</th>
+                            <th class="py-3">Offer Details</th>
+                            <th class="py-3">Merchant</th>
+                            <th class="py-3">Pricing</th>
+                            <th class="py-3">Dates</th>
+                            <th class="py-3">Status</th>
+                            <th class="py-3 text-end px-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Items != null && Model.Items.Any())
+                        {
+                            @foreach (var offer in Model.Items)
+                            {
+                                <tr>
+                                    <td class="px-4 fw-semibold">#@offer.Id</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            @if (!string.IsNullOrEmpty(offer.ImageUrl))
+                                            {
+                                                <img src="@offer.ImageUrl" alt="@offer.Title"
+                                                     class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                            }
+                                            else
+                                            {
+                                                <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center"
+                                                     style="width: 50px; height: 50px;">
+                                                    <i class="bi bi-image text-muted"></i>
+                                                </div>
+                                            }
+                                            <div>
+                                                <h6 class="mb-1 fw-semibold">@offer.Title</h6>
+                                                <small class="text-muted">@(offer.Description?.Length > 50 ? offer.Description.Substring(0, 50) + "..." : offer.Description)</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <span class="fw-semibold">@offer.Merchant.CompanyName</span>
+                                            <br />
+                                            <small class="text-muted">ID: @offer.MerchantId</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted text-decoration-line-through">$@offer.OriginalPrice</span>
+                                        <br />
+                                        <span class="fw-bold text-success">$@offer.DiscountedPrice</span>
+                                    </td>
+                                    <td>
+                                        <small class="d-block">
+                                            <i class="bi bi-calendar3 me-1 text-muted"></i>@offer.StartDate.ToString("MMM dd")
+                                        </small>
+                                        <small class="d-block">
+                                            <i class="bi bi-calendar3 me-1 text-muted"></i>@offer.EndDate.ToString("MMM dd, yyyy")
+                                        </small>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var statusClass = offer.Status switch
+                                            {
+                                                OfferStatus.Pending => "warning",
+                                                OfferStatus.Approved => "success",
+                                                OfferStatus.Rejected => "danger",
+                                                OfferStatus.Expired => "secondary",
+                                                _ => "secondary"
+                                            };
+                                            var statusText = offer.Status.ToString();
+                                        }
+                                        <span class="badge bg-@statusClass bg-opacity-10 text-@statusClass px-3 py-2">
+                                            @statusText
+                                        </span>
+                                        @if (offer.Status == OfferStatus.Pending)
+                                        {
+                                            <br />
+                                            <small class="text-muted">Submitted: @offer.CreatedAt.ToString("MMM dd")</small>
+                                        }
+                                    </td>
+                                    <td class="text-end px-4">
+                                        <div class="d-flex gap-2 justify-content-end">
+                                            <a asp-controller="Offer" asp-action="OfferDetails" asp-route-id="@offer.Id"
+                                               class="btn btn-sm btn-outline-success" title="View Details">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            @if (DateTime.UtcNow <= offer.CreatedAt.AddHours((int)ViewBag.EditLimitHour))
+                                            {
+                                                <a asp-controller="Offer" asp-action="EditOffer" asp-route-id="@offer.Id"
+                                                   class="btn btn-sm btn-warning" title="View Details">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                            }
+
+                                            @if (offer.Status == OfferStatus.Pending || offer.Status == OfferStatus.Rejected)
+                                            {
+                                                <form asp-controller="Offer" asp-action="DeleteOffer" method="post" class="d-inline">
+                                                    <input type="hidden" name="id" value="@offer.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-danger" title="Delete">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            }else if(offer.Status == OfferStatus.Approved)
+                                            {
+                                                <form asp-controller="Offer" asp-action="ChangeOfferStatus" method="post" class="d-inline">
+                                                    <input type="hidden" name="id" value="@offer.Id" />
+                                                    <input type="hidden" name="status" value="@OfferStatus.Expired" />
+                                                    <button type="submit" class="btn btn-sm btn-primary" title="Deactivate">
+                                                        <i class="bi bi-x-circle"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                @if(offer.Status == OfferStatus.Expired && DateTime.UtcNow < offer.EndDate)
+                                                {
+                                                    <form asp-controller="Offer" asp-action="ChangeOfferStatus" method="post" class="d-inline">
+                                                        <input type="hidden" name="id" value="@offer.Id" />
+                                                        <input type="hidden" name="status" value="@OfferStatus.Pending" />
+                                                        <button type="submit" class="btn btn-sm btn-primary" title="Ask for approval">
+                                                            <i class="bi bi-chat"></i>
+                                                        </button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <span class="btn btn-sm btn-outline-secondary disabled" title="Already processed">
+                                                        <i class="bi bi-check2-all"></i>
+                                                    </span>
+                                                }
+
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="bi bi-tag display-1 text-muted mb-3 d-block"></i>
+                                    <h5 class="text-muted mb-2">No offers found</h5>
+                                    <p class="text-muted">
+                                        @if (!string.IsNullOrEmpty(currentSearch))
+                                        {
+                                            <text>No offers matching "<strong>@currentSearch</strong>"</text>
+                                        }
+                                        else
+                                        {
+                                            <text>There are no offers to display</text>
+                                        }
+                                    </p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                    <a class="page-link rounded-start-pill"
+                       asp-controller="Merchant"
+                       asp-action="Offers"
+                       asp-route-page="@(Model.Page - 1)"
+                       asp-route-pageSize="@Model.PageSize"
+                       asp-route-search="@currentSearch"
+                       asp-route-status="@Context.Request.Query["status"]">
+                        <i class="bi bi-chevron-left"></i> Previous
+                    </a>
+                </li>
+
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.Page ? "active" : "")">
+                        <a class="page-link"
+                           asp-controller="Merchant"
+                           asp-action="Offers"
+                           asp-route-page="@i"
+                           asp-route-pageSize="@Model.PageSize"
+                           asp-route-search="@currentSearch"
+                           asp-route-status="@Context.Request.Query["status"]">
+                            @i
+                        </a>
+                    </li>
+                }
+
+                <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                    <a class="page-link rounded-end-pill"
+                       asp-controller="Merchant"
+                       asp-action="Offers"
+                       asp-route-page="@(Model.Page + 1)"
+                       asp-route-pageSize="@Model.PageSize"
+                       asp-route-search="@currentSearch"
+                       asp-route-status="@Context.Request.Query["status"]">
+                        Next <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="text-center text-muted small mt-2">
+            Showing page @Model.Page of @Model.TotalPages
+        </div>
+    }
+</div>
+
+<style>
+    .table td {
+        vertical-align: middle;
+    }
+
+    .badge {
+        font-weight: 500;
+    }
+
+    .btn-sm {
+        padding: 0.4rem 0.8rem;
+    }
+</style>
